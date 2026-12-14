@@ -1,0 +1,47 @@
+name: hometrics
+x-base: &base
+  image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 32
+  logging:
+    driver: local
+    options: {max-size: 2m, max-file: '2'}
+services:
+  recorder:
+    <<: *base
+    user: '1000:190'
+    network_mode: none
+    mem_limit: 64m
+    cpus: 0.20
+    volumes:
+      - ./record.py:/record.py:ro
+      - /etc/rocky-release:/rootfs:ro
+      - /var/log/journal:/journal:ro
+      - ${HOME}/.local/share/hometrics:/data
+    command: [python, -IBu, /record.py]
+    healthcheck:
+      test: ['CMD', 'python', '-I', '-c', 'import os,time; assert time.time()-os.stat("/data/stats.db").st_mtime<60']
+      interval: 1m
+      timeout: 6s
+      retries: 2
+  web:
+    <<: *base
+    user: '1000:1000'
+    mem_limit: 80m
+    cpus: 0.35
+    ports: ['127.0.0.1:18044:8080']
+    volumes:
+      - ./web.py:/web.py:ro
+      - ./site:/site:ro
+      - ${HOME}/.local/share/hometrics:/data:ro
+      - ${HOME}/.config/hometrics/verifier:/verifier:ro
+    command: [python, -IBu, /web.py]
+    depends_on: [recorder]
+    healthcheck:
+      test: ['CMD', 'python', '-I', '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8080/")']
+      interval: 1m
+      timeout: 6s
+      retries: 2

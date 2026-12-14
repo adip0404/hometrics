@@ -1,0 +1,56 @@
+name: hometrics-portable
+x-base: &base
+  image: ${HOMETRICS_IMAGE:-hometrics:local}
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 32
+  mem_limit: 80m
+  cpus: 0.35
+  logging:
+    driver: local
+    options: {max-size: 2m, max-file: '2'}
+services:
+  password:
+    <<: *base
+    profiles: [setup]
+    network_mode: none
+    volumes: ["auth:/auth"]
+    entrypoint: [python, -IB, /password.py]
+  recorder:
+    <<: *base
+    restart: unless-stopped
+    network_mode: none
+    cpus: 0.20
+    mem_limit: 64m
+    environment:
+      HOMETRICS_DEVICE: ${HOMETRICS_DEVICE:-nvme0n1}
+    volumes: ["history:/data"]
+    command: [python, -IBu, /record.py]
+    healthcheck:
+      test: ['CMD', 'python', '-I', '-c', 'import os,time; assert time.time()-os.stat("/data/stats.db").st_mtime<60']
+      interval: 30s
+      start_period: 8s
+      timeout: 6s
+      retries: 3
+  web:
+    <<: *base
+    restart: unless-stopped
+    depends_on:
+      recorder:
+        condition: service_healthy
+    ports: ['127.0.0.1:${HOMETRICS_PORT:-18044}:8080']
+    environment:
+      HOMETRICS_HOST: ${HOMETRICS_HOST:-}
+      HOMETRICS_DEVICE: ${HOMETRICS_DEVICE:-nvme0n1}
+    volumes: ["history:/data:ro", "auth:/auth:ro"]
+    healthcheck:
+      test: ['CMD', 'python', '-I', '-c', 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8080/")']
+      interval: 30s
+      start_period: 8s
+      timeout: 6s
+      retries: 3
+volumes:
+  history:
+  auth:

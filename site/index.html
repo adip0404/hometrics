@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HOMEtrics</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <section id="login" hidden>
+    <form id="auth">
+      <div class="brand"><img src="/favicon.svg" width="26" height="26" alt="">HOMEtrics</div>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password" maxlength="128" required>
+      <button class="primary">Sign in</button>
+      <p id="message" role="alert"></p>
+    </form>
+  </section>
+  <main hidden id="panel">
+    <header>
+      <h1 class="brand"><img src="/favicon.svg" width="26" height="26" alt="">HOMEtrics</h1>
+      <div id="health" role="status"></div>
+      <button id="out" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg></button>
+    </header>
+    <div class="bar">
+      <div id="status"></div>
+      <div class="controls">
+        <button id="back" aria-label="Previous period" title="Previous period"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <select id="span" aria-label="Time range">
+          <option value="900">15 min</option><option value="3600" selected>1 hour</option>
+          <option value="21600">6 hours</option><option value="86400">24 hours</option>
+          <option value="604800">7 days</option><option value="1209600">14 days</option>
+        </select>
+        <button id="next" aria-label="Next period" title="Next period"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button id="live" hidden>Go live</button>
+        <div id="layout" role="group" aria-label="Chart layout">
+          <button data-view="rows" aria-label="Rows" title="Rows" aria-pressed="true" aria-controls="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+          <button data-view="cards" aria-label="Cards" title="Cards" aria-pressed="false" aria-controls="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <p id="range" hidden></p>
+    <p id="problem" role="alert"></p>
+    <section id="charts" aria-label="Resource history"></section>
+    <section class="activity">
+      <div class="row"><h2>Activity</h2>
+        <select id="filter" aria-label="Filter events"><option value="">All events</option><option value="warn">Warnings</option><option value="host">System</option></select>
+      </div>
+      <div id="events"></div><p id="more"></p>
+    </section>
+    <details><summary>Data table</summary>
+      <div class="scroll"><table><thead><tr>
+        <th>Time (WIB)</th><th>CPU %</th><th>RAM %</th><th>/ %</th><th id="data-label">/home %</th><th id="io-label">NVMe busy %</th>
+        <th>CPU °C</th><th>I/O wait %</th><th>Read MiB/s</th><th>Write MiB/s</th><th>Blocked processes</th>
+      </tr></thead><tbody id="rows"></tbody></table></div>
+      <p>15 s sampling · 14-day retention · WIB (UTC+7)</p>
+    </details>
+  </main>
+</body>
+</html>

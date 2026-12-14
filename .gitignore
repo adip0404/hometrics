@@ -1,0 +1,26 @@
+# Local configuration and authentication
+.env
+.env.*
+!.env.example
+compose.linux.yaml
+compose.override.yaml
+/auth/
+verifier
+password
+*.pem
+*.key
+
+# Runtime data, logs and exported Docker images
+/data/
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.tar
+*.tar.gz
+
+# Local tooling
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
